@@ -1,0 +1,17 @@
+# Build & OS
+build/
+*.o
+*.obj
+.DS_Store
+
+# Generated experiment outputs
+metrics_*.csv
+*.png
+!assets/figures/*.png
+!docs/**/*.png
+!docs/**/*.csv
+assets/out_*.wav
+assets/input_48k.wav
+assets/street.wav
+assets/LRMono.wav
+out_*.wav
