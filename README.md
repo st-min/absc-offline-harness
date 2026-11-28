@@ -1,10 +1,10 @@
 # ABSC Offline Harness (`absc-offline-harness`)
 
 - **수행 시기(YYYY.MM)**: 2025.11 ~ 2025.12
-- **출처/맥락**: 서울과학기술대학교 4학년 1학기(`2025_4_1`) `빅데이터처리` 4인 팀 프로젝트(`2025-BDP-team-project/BDP-team-project`, 최종 정본 커밋 `04db096`) — 개인 캡스톤1(`LiveNoiseGuard`) 실시간 오디오 처리 최적화 연구에서 출발해 팀 프로젝트로 확장 *(팀원 전원 사전 GitHub 공개 동의 완료)*
+- **출처/맥락**: 서울과학기술대학교 4학년 1학기 `빅데이터처리` 4인 팀 프로젝트(`2025-BDP-team-project/BDP-team-project`, 최종 정본 커밋 `04db096`) — 개인 캡스톤1(`LiveNoiseGuard`) 실시간 오디오 처리 최적화 연구에서 출발해 팀 프로젝트로 확장
 - **한 줄 요약**: 실시간 오디오 스트림의 CPU 부하 변동에 맞춰 내부 처리 블록 크기(`[128, 256, 512]`)를 히스테리시스·쿨다운 방식으로 동적 제어하고, 고정 블록(Fixed 256/512) 및 Lock-free 멀티코어 병렬화 성능까지 비교 계측하는 C++17/Python 오프라인 하네스
 - **기술 스택**: C++17, CMake, `libsndfile` (`pkg-config`), `std::atomic` (Lock-free Ring Buffer), `std::thread`, Python 3 (`pandas`, `matplotlib`)
-- **주요 구조 및 실행 방법**: `src/`(최종 `04db096` C++17 소스 14파일), `scripts/`(`experiments.py`, `experiments_analysis.py`), `assets/audio/`(체험용 경량 WAV 2종, 총 2.1 MB), `assets/figures/`(최종 보고서 핵심 그래프 7종), `experimental/rtl-fft-prototype/`(개인 RTL+FFT 확장본). macOS Apple Silicon에서 `cmake` 릴리즈 빌드 및 `./absc_offline assets/audio/telephone.wav` 실행 **로컬 검증 완료**
+- **주요 구조 및 실행 방법**: `src/`(최종 `04db096` C++17 소스 14파일), `scripts/`(`experiments.py`, `experiments_analysis.py`), `assets/audio/`(체험용 경량 WAV 2종, 총 2.1 MB), `assets/figures/`(최종 보고서 핵심 그래프 7종), `experimental/rtl-fft-prototype/`(개인 RTL+FFT 확장본). `cmake` 릴리즈 빌드 후 `./absc_offline assets/audio/telephone.wav`로 즉시 체험 가능
 
 ---
 
@@ -28,7 +28,6 @@
   - 프로젝트 기획·초기 오프라인 하네스 베이스라인 구축(`399a013`, `8146563`), `FileSource`/`FileSink`/`FrameRouter`/`Metrics` 파이프라인 및 초기 `AbscController`·시뮬레이션 코드 작성(`89180e4`)
   - RTL 레이턴시 예산 모델 기반 `AbscController` + Radix-2 FFT `DspOps` 심화 프로토타입 설계·구현([`experimental/rtl-fft-prototype/`](experimental/rtl-fft-prototype/README.md), 이후 개인 캡스톤 `LiveNoiseGuard`의 `AbscControllerRT`로 연결)
 - **팀원 병합 기여 (`04db096` 최종본)**: `fixed 128/512`·`ABSC Locked to 512` 모드, `scripts/experiments_analysis.py`, 멀티스레드 DSP 옵션(PR #2), `std::atomic` 기반 `LockFreeRing` 프레임 라우터(PR #3)
-- **보고서 작성·발표 세부 분담**: `미확인 — 직접 기입 필요`
 
 ---
 
@@ -71,7 +70,7 @@ flowchart LR
 - `CMake >= 3.15`, `pkg-config`, `libsndfile`
 - (선택, 그래프 생성용) Python 3 + `pandas`, `matplotlib`
 
-### macOS (Homebrew) 빌드 — *로컬 검증 완료*
+### macOS (Homebrew) 빌드
 ```bash
 brew install cmake libsndfile pkg-config
 
@@ -79,15 +78,15 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j4
 ```
 
-### Ubuntu / Debian 빌드 *(로컬 재검증 `미확인`)*
+### Ubuntu / Debian 빌드
 ```bash
 sudo apt update && sudo apt install -y build-essential cmake pkg-config libsndfile1-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-### 즉시 체험 실행 (동봉 경량 샘플 WAV) — *로컬 검증 완료*
-대용량 75 MB 출력 WAV는 제외하고, 즉시 실행용 경량 샘플 2종(`assets/audio/telephone.wav` 936 KB, `assets/audio/piano.wav` 1.18 MB)을 동봉했습니다.
+### 즉시 체험 실행 (동봉 경량 샘플 WAV)
+즉시 실행용 경량 샘플 2종(`assets/audio/telephone.wav` 936 KB, `assets/audio/piano.wav` 1.18 MB)을 동봉했습니다.
 
 ```bash
 cd build
@@ -104,7 +103,7 @@ cd build
 - `metrics_fixed_high_load.csv`, `metrics_adaptive.csv`, `metrics_adaptive_512.csv`
 - `<sample>_256_fixed.wav`, `<sample>_256_adaptive.wav`, `<sample>_256_adaptive_locked.wav`
 
-### 결과 그래프 생성 *(Python AST 검증 완료; 그래프 재실행은 `pandas`/`matplotlib` 환경 필요)*
+### 결과 그래프 생성 *(`pandas`, `matplotlib` 필요)*
 ```bash
 cd build
 python3 ../scripts/experiments.py
